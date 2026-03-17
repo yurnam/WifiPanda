@@ -1,7 +1,7 @@
-# PandaTouch Arduino Template
+# WifiPanda
 
-A ready-to-use **PlatformIO project** for the [PandaTouch](https://bttwiki.com/PandaTouch.html) (ESP32-S3).  
-It brings up the **800×480 RGB LCD**, **GT911 touch controller**, and **LVGL v9.3** — so you can start building GUIs right away.
+A **PlatformIO project** for the [BigTreeTech Panda Touch 5"](https://bttwiki.com/PandaTouch.html) (ESP32-S3).  
+It brings up the **800×480 RGB LCD**, **GT911 touch controller**, and **LVGL v9.3** with a built-in **WiFi Scanner** demo — so you can start building GUIs right away.
 
 <img src="docs/images/pandatouch.png" width="256" style="padding:64px; background-color:#fff; border-radius:8px;">
 
@@ -15,12 +15,12 @@ It brings up the **800×480 RGB LCD**, **GT911 touch controller**, and **LVGL v9
 
 ## Table of contents
 
-- [What’s inside](#whats-inside)
+- [What's inside](#whats-inside)
 - [Quick start](#quick-start)
 - [Using the template](#using-the-template)
 - [Render mode quick reference](#render-mode-quick-ref)
 - [Arduino Core Selection](#arduino-core-selection)
-- [Recommended defaults for PandaTouch](#recommended-defaults-for-pandatouch)
+- [Recommended defaults for WifiPanda](#recommended-defaults-for-wifipanda)
 - [Common pitfalls (and fixes)](#common-pitfalls)
 - [Example: full `platformio.ini` skeleton](#example-platformioini)
 - [Hardware specs](#hardware-specs)
@@ -30,21 +30,21 @@ It brings up the **800×480 RGB LCD**, **GT911 touch controller**, and **LVGL v9
 
 <a id="whats-inside"></a>
 
-## ✨ What’s inside
+## ✨ What's inside
 
-- 📦 **PlatformIO template** for ESP32-S3 (Arduino framework)
+- 📦 **PlatformIO project** for ESP32-S3 (Arduino framework)
+- 📡 **WiFi Scanner demo** — scans nearby networks, groups by SSID, shows signal bars and security type
 - 🖼️ **LVGL v9.3.0** graphics library integrated
 - 👆 **GT911 capacitive touch** driver (I²C)
-- 🖥️ **RGB parallel LCD** @ 800×480, RGB565
-- 🌗 **Backlight brightness control** via LEDC (PWM) with persistence
+- 🖥️ **RGB parallel LCD** @ 800×480, RGB565 (BigTreeTech Panda Touch 5")
+- 🌗 **Backlight brightness control** via LEDC (PWM)
 - ⚡ Optimized LVGL **partial draw buffers** (PSRAM-aware)
-- 🧪 Demo apps (brightness slider, Hello World)
 
-Perfect if you’re:
+Perfect if you're:
 
-- A maker getting started with PandaTouch
-- An embedded dev needing a quick LVGL boilerplate
-- An engineer prototyping a custom UI on ESP32-S3
+- A maker getting started with the BigTreeTech Panda Touch 5"
+- An embedded dev needing a quick LVGL + WiFi boilerplate for ESP32-S3
+- An engineer prototyping a network-aware UI on the Panda Touch
 
 <a id="quick-start"></a>
 
@@ -53,14 +53,14 @@ Perfect if you’re:
 ### 1. Install prerequisites
 
 - [PlatformIO](https://platformio.org/install/ide?install=vscode) (VS Code recommended)
-- USB drivers (if your OS needs them)
-- PandaTouch Unit
+- USB drivers (CH340K — install if your OS needs them)
+- BigTreeTech Panda Touch 5" unit
 
 ### 2. Clone this repo
 
 ```bash
-git https://github.com/bigtreetech/PandaTouch_PlatformIO.git
-cd PandaTouch_PlatformIO
+git clone https://github.com/yurnam/WifiPanda.git
+cd WifiPanda
 ```
 
 ### 3. Build & upload
@@ -72,15 +72,17 @@ pio run
 # Upload (replace port with yours)
 pio run -t upload -e pandatouch --upload-port /dev/ttyUSB0
 
-# Monitor
+# Monitor serial output
 pio device monitor -b 115200
 ```
+
+On first boot the WiFi Scanner starts automatically and shows nearby networks.
 
 <a id="using-the-template"></a>
 
 ## 🖥️ Using the template
 
-Below are a few small LVGL examples to get you started. The template initializes the display, touch, and LVGL for you — call `pt_setup_display([Render mode])` in `setup()` and be sure to call `pt_loop_display()` regularly from `loop()` so LVGL can run its timers and process touch events.
+The project initializes the display, touch, and LVGL for you. Call `pt_setup_display([Render mode])` in `setup()` and `pt_loop_display()` regularly from `loop()` so LVGL can run its timers and process touch events.
 
 For more details, see [Render mode quick reference](#render-mode-quick-ref).
 
@@ -88,7 +90,6 @@ Basic setup/loop skeleton:
 
 ```cpp
 #include "pt/pt_display.h"
-// #include "pt_demo.h"
 
 void setup() {
   // Choose a render mode at init (examples in pt_display.h):
@@ -96,8 +97,6 @@ void setup() {
   // PT_LVGL_RENDER_PARTIAL_1, PT_LVGL_RENDER_PARTIAL_2 (default),
   // PT_LVGL_RENDER_PARTIAL_1_PSRAM, PT_LVGL_RENDER_PARTIAL_2_PSRAM
   pt_setup_display(PT_LVGL_RENDER_FULL_1); // init LCD, touch, LVGL using full-frame in PSRAM
-  // run the provided demo
-  // pt_demo_create_brightness_demo();
 }
 
 void loop() {
@@ -109,7 +108,7 @@ void loop() {
 
 ```cpp
 lv_obj_t *label = lv_label_create(lv_scr_act());
-lv_label_set_text(label, "Hello PandaTouch!");
+lv_label_set_text(label, "Hello WifiPanda!");
 lv_obj_center(label);
 ```
 
@@ -136,7 +135,7 @@ lv_obj_center(btn_label);
 
 > Notes:
 >
-> - Always call `pt_loop_display()` from `loop()` — the template's LVGL integration depends on it to run timers and to feed touch events.
+> - Always call `pt_loop_display()` from `loop()` — the LVGL integration depends on it to run timers and to feed touch events.
 > - You can set the render mode globally at compile time via a build flag. Example (PlatformIO):
 >
 > ```ini
@@ -180,14 +179,14 @@ Passing the mode to `pt_setup_display(...)` in code overrides the compile-time d
 
 <a id="arduino-core-selection"></a>
 
-## 🧩 Arduino Core Selection (2.x vs 3.x) — How this template handles it
+## 🧩 Arduino Core Selection (2.x vs 3.x) — How this project handles it
 
-This template provides two ready-to-use PlatformIO environments in `platformio.ini` so you can choose the Arduino core that fits your dependencies and hardware needs.
+This project provides two ready-to-use PlatformIO environments in `platformio.ini` so you can choose the Arduino core that fits your dependencies and hardware needs.
 
 Short story:
 
 - `pandatouch` — default environment using the PlatformIO-bundled Arduino 2.x compatible setup (widest library support).
-- `pandatouch-arduino-3x` — environment pinned to Arduino core 3.x (3.0.7) and paired SDK libs; useful for ESP32‑S3 + RGB LCD performance and newer USB features.
+- `pandatouch-arduino-3x` — environment pinned to Arduino core 3.x (3.0.7) and paired SDK libs; useful for ESP32-S3 + RGB LCD performance and newer USB features.
 
 Why two envs?
 
@@ -195,7 +194,7 @@ Why two envs?
 
 How to use the environments
 
-- The template's default environment is `pandatouch`. Running `pio run` without `-e` will build that environment.
+- The default environment is `pandatouch`. Running `pio run` without `-e` will build that environment.
 
 Example commands:
 
@@ -222,7 +221,9 @@ pio run -e pandatouch-arduino-3x -t upload --upload-port /dev/ttyUSB0
 > pio run --list
 > ```
 
-### Recommended defaults for PandaTouch
+<a id="recommended-defaults-for-wifipanda"></a>
+
+### Recommended defaults for WifiPanda
 
 ```ini
 build_flags =
@@ -236,32 +237,33 @@ board_build.flash_mode = qio
 ```
 
 - `BOARD_HAS_PSRAM` → allows LVGL to allocate larger buffers in PSRAM.
-- `qio_opi` + `80 MHz` flash → S3 + Octal PSRAM modules.
-- `LV_CONF_INCLUDE_SIMPLE` → include `lv_conf.h` in `include/`.
+- `qio_opi` + `80 MHz` flash → required for the S3 + Octal PSRAM module on the Panda Touch.
+- `LV_CONF_INCLUDE_SIMPLE` → include `lv_conf.h` from `include/`.
 
 <a id="common-pitfalls"></a>
 
 ### Common pitfalls (and fixes)
 
--- “Why did my libs disappear?”  
- You probably used `lib_deps =` more than once in the same environment. Put all required libraries for an environment in a single `lib_deps` block to avoid accidentally overwriting earlier entries.
+- "Why did my libs disappear?"  
+  You probably used `lib_deps =` more than once in the same environment. Put all required libraries for an environment in a single `lib_deps` block to avoid accidentally overwriting earlier entries.
 
-- Switched envs and something won’t compile?  
+- Switched envs and something won't compile?  
   Build the env that worked previously (for example `pio run -e pandatouch`) to confirm. If the 3.x env fails, either use the 2.x env or pin alternative library versions in `lib_deps` under the 3.x env.
 
 - USB confusion
-  - **USB‑C** on the board is for **power + flashing/serial**.
-  - **USB‑A** is **OTG** (host/device) and is controlled in software.
+  - **USB-C** on the board is for **power + flashing/serial** (CH340K bridge).
+  - **USB-A** is **OTG** (host/device) and is controlled in software.
 
 <a id="example-platformioini"></a>
 
 ### Example: full `platformio.ini` skeleton (multi-env)
 
-Below is the actual multi-environment `platformio.ini` used by this template. It exposes two working envs so you can switch between the PlatformIO-bundled 2.x setup and a pinned 3.x setup without manual edits.
+Below is the actual multi-environment `platformio.ini` used by this project. It exposes two working envs so you can switch between the PlatformIO-bundled 2.x setup and a pinned 3.x setup without manual edits.
 
 ```ini
 ; ================================================================
-; PandaTouch – PlatformIO Configuration
+; WifiPanda – PlatformIO Configuration
+; BigTreeTech Panda Touch 5"
 ; ================================================================
 
 [platformio]
@@ -313,10 +315,10 @@ custom_build_files_exclude = */Arduino_ESP32LCD8.cpp */Arduino_ESP32QSPI.cpp
 - **ESP32-S3** (dual-core Xtensa LX7 @ 240 MHz)
 - Wi-Fi 2.4 GHz, Bluetooth 5 LE
 - 8 MB **Octal PSRAM** onboard
-- Native USB-C for flashing & power
+- USB-C (CH340K bridge) for flashing & power
 - USB-A port for OTG device/host
 
-### LCD (RGB Parallel, 800×480)
+### LCD (5" RGB Parallel, 800×480)
 
 | Signal    | GPIO           | Notes                |
 | --------- | -------------- | -------------------- |
@@ -339,14 +341,14 @@ custom_build_files_exclude = */Arduino_ESP32LCD8.cpp */Arduino_ESP32QSPI.cpp
 | IRQ    | 40   |
 | RST    | 41   |
 
-### I²C1 (example: AHT20 sensor)
+### I²C1 expansion header (example: AHT20 sensor)
 
 - SCL: GPIO3
 - SDA: GPIO4
 
 ### USB
 
-- USB-C: Power + flashing
+- USB-C: Power + flashing (CH340K)
 - USB-A: OTG (host/device)
 - D−: GPIO19
 - D+: GPIO20
@@ -358,6 +360,8 @@ custom_build_files_exclude = */Arduino_ESP32LCD8.cpp */Arduino_ESP32QSPI.cpp
 - **Build errors (missing libs):** run `pio update` and recheck `lib_deps`.
 - **Out of memory:** confirm PSRAM is enabled (`BOARD_HAS_PSRAM`) and use partial LVGL buffers in `lv_conf.h`.
 - **Upload issues on macOS:** check port (`/dev/cu.usbserial-XXXX`) and close other serial monitors.
+- **Display tearing:** switch to `PT_LVGL_RENDER_FULL_2` (double-buffered) or consider the ESP-IDF component for deterministic timing.
+- **WiFi scan returns 0 networks:** make sure no other task is holding the WiFi radio. The demo calls `WiFi.disconnect()` before scanning.
 
 <a id="resources"></a>
 
@@ -366,18 +370,20 @@ custom_build_files_exclude = */Arduino_ESP32LCD8.cpp */Arduino_ESP32QSPI.cpp
 - [LVGL Docs](https://docs.lvgl.io/)
 - [PlatformIO Docs](https://docs.platformio.org/)
 - [ESP32-S3 (espressif32)](https://docs.platformio.org/en/latest/boards/espressif32/esp32-s3-devkitc-1.html)
+- [BigTreeTech Panda Touch product page](https://bttwiki.com/PandaTouch.html)
 - [LCD Datasheet](docs/QX05ZJGI70N-05545Y.pdf)
 - [Pinout reference](docs/PINOUT.md)
+- [WiFi Scanner demo details](WIFI_SCAN_EXAMPLE.md)
 
 <a id="faq"></a>
 
 ## ❓ FAQ
 
 **Q: Which core should I start with?**  
-A: Start with **2.x** if you depend on many third‑party Arduino libs. Switch to **3.x** for best ESP32‑S3 + LCD performance once your dependencies are compatible.
+A: Start with **2.x** (`pandatouch` env) if you depend on many third-party Arduino libs. Switch to **3.x** (`pandatouch-arduino-3x`) for best ESP32-S3 + LCD performance once your dependencies are compatible.
 
 **Q: How do I revert to 2.x?**  
-A: The template exposes a ready-to-use 2.x environment named `pandatouch`. Build with that env to use the PlatformIO-bundled Arduino 2.x setup:
+A: The project exposes a ready-to-use 2.x environment named `pandatouch`. Build with that env to use the PlatformIO-bundled Arduino 2.x setup:
 
 ```bash
 # Build using the 2.x env
@@ -393,3 +399,6 @@ Alternatively, copy the contents of `platformio.example.ini` to your `platformio
 
 **Q: Can I mix `lib_deps` blocks?**  
 A: It's best to list all libraries for an environment in one `lib_deps` block. If you include multiple `lib_deps =` blocks in the same `[env]`, a later one will overwrite earlier entries.
+
+**Q: How do I change the WiFi scan interval?**  
+A: Edit `REFRESH_INTERVAL_MS` at the top of `src/wifi_scan_demo.h`. The default is `5000` ms (5 seconds). Set to `0` to disable auto-refresh entirely.
