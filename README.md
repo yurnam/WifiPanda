@@ -393,8 +393,3 @@ Alternatively, copy the contents of `platformio.example.ini` to your `platformio
 
 **Q: Can I mix `lib_deps` blocks?**  
 A: It's best to list all libraries for an environment in one `lib_deps` block. If you include multiple `lib_deps =` blocks in the same `[env]`, a later one will overwrite earlier entries.
-# WifiPanda
-# WifiPanda
-# WifiPanda
-# WifiPanda
-# WifiPanda
