@@ -1,15 +1,15 @@
-# BIGTREETECH Panda Touch – Pinout Documentation
+# BigTreeTech Panda Touch 5" — Pinout Documentation
 
 This pinout guide is written for **developers extending the board** and for **makers** who need to interface with the display, touch, or expansion headers.
 
 ## 1. Overview
 
-- **MCU**: ESP32-S3 (dual-core, Xtensa LX7 @ up to 240 MHz, Wi-Fi 2.4 GHz, Bluetooth 5 LE, native USB OTG)
+- **MCU**: ESP32-S3 (dual-core Xtensa LX7 @ up to 240 MHz, Wi-Fi 2.4 GHz, Bluetooth 5 LE, native USB OTG)
 - **Memory**: 8 MB Octal PSRAM onboard
-- **Display**: 7" TFT LCD, 800×480 resolution, RGB565 color, 16-bit parallel bus
+- **Display**: 5" TFT LCD, 800×480 resolution, RGB565 color, 16-bit parallel bus
 - **Touch**: GT911 capacitive controller (I²C0 bus)
 - **Connectivity**:
-  - **USB-C**: flashing, serial debug, and power input
+  - **USB-C**: flashing, serial debug, and power input (via CH340K bridge)
   - **USB-A Host**: OTG port for USB devices (flash drives, HID, etc.)
   - Dual I²C buses, Wi-Fi, Bluetooth
 - **Power**: USB-C 5 V input with onboard regulators for 3.3 V and LCD backlight supply
@@ -33,7 +33,7 @@ The USB-C port is the **primary interface** for:
     | 3   | D+   | USB data + (CH340K bridge) | Internally routed   |
     | 4   | GND  | Ground                     | —                   |
 
-> 💡 Note: This port does **not** expose the ESP32-S3’s native USB OTG. It is tied to the **CH340K** for flashing and debug.
+> 💡 Note: This port does **not** expose the ESP32-S3's native USB OTG. It is tied to the **CH340K** for flashing and debug.
 
 ---
 
@@ -55,7 +55,7 @@ The USB-A port is connected to the **ESP32-S3 native USB OTG PHY** and is intend
 
 ### 2.3 LCD FPC (U1 – 50-pin TFT RGB)
 
-This 50-pin FPC carries the **RGB parallel display signals**, backlight, and reset. The display runs in **DE mode** (HSYNC/VSYNC unused).
+This 50-pin FPC carries the **RGB parallel display signals**, backlight, and reset for the 5" panel. The display runs in **DE mode** (HSYNC/VSYNC unused).
 
     | Signal    | ESP32 (Arduino) Pin | Notes                 |
     | --------- | ------------------- | --------------------- |
@@ -101,7 +101,7 @@ For flashing and debugging, the CH340K bridges USB-C to **UART0** on the ESP32-S
 
 ### 2.6 I²C Expansion Header (P2 – I²C1)
 
-Secondary I²C bus exposed for external peripherals.
+Secondary I²C bus exposed for external peripherals (e.g., sensors, OLED displays).
 
     | Pin | Name | Description | ESP32 (Arduino) Pin |
     | --- | ---- | ----------- | ------------------- |
@@ -116,12 +116,12 @@ Secondary I²C bus exposed for external peripherals.
 
 - **USB Roles**
 
-  - **USB-C** → Flashing, debug UART, power.
+  - **USB-C** → Flashing, debug UART, power (CH340K bridge).
   - **USB-A** → Native USB OTG (host/device).
 
 - **Backlight Control**
 
-  - `GPIO21` → PWM brightness.
+  - `GPIO21` → PWM brightness (LEDC, 30 kHz).
   - Power via `BL-VCC/BL-GND`.
 
 - **Touch**
@@ -130,4 +130,4 @@ Secondary I²C bus exposed for external peripherals.
   - `GPIO40` → Touch interrupt.
 
 - **Expansion**
-  - `GPIO3/4` → I²C1 for add-ons.
+  - `GPIO3/4` → I²C1 for external sensors or add-on modules.
